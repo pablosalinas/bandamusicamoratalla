@@ -76,22 +76,6 @@
         </form>
     </div>
 
-    <!-- CKEditor 4 Full (fuente HTML + enlaces en nueva pestaña) -->
-    <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
-    <script>
-        CKEDITOR.on('dialogDefinition', function(ev) {
-            if (ev.data.name === 'link') {
-                var targetTab = ev.data.definition.getContents('target');
-                if (targetTab) targetTab.get('linkTargetType')['default'] = '_blank';
-            }
-        });
-        CKEDITOR.replace('description', {
-            language: 'es',
-            height: 300,
-            allowedContent: true,
-            versionCheck: false,
-            filebrowserImageUploadUrl: '/admin/editor/image-upload?_token={{ csrf_token() }}'
-        });
-    </script>
+    @include('admin.partials.tinymce', ['selector' => '#description', 'height' => 350])
 </x-admin-layout>
 

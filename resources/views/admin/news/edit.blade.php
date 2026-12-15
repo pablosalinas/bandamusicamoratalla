@@ -56,7 +56,7 @@
                     <div>
                         <label for="content" class="block text-sm font-medium leading-6 text-white">Contenido *</label>
                         <div class="mt-2">
-                            <textarea id="content" name="content" rows="6" required class="block w-full rounded-md border-0 bg-gray-800 py-1.5 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm sm:leading-6">{{ old('content', $news->content) }}</textarea>
+                            <textarea id="content" name="content" rows="6" class="block w-full rounded-md border-0 bg-gray-800 py-1.5 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm sm:leading-6">{{ old('content', $news->content) }}</textarea>
                         </div>
                         @error('content') <p class="mt-2 text-sm text-red-400">{{ $message }}</p> @enderror
                     </div>
@@ -228,22 +228,6 @@
             </div>
         </div>
     </div>
-    <!-- CKEditor 4 Full (fuente HTML + enlaces en nueva pestaña) -->
-    <script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
-    <script>
-        CKEDITOR.on('dialogDefinition', function(ev) {
-            if (ev.data.name === 'link') {
-                var targetTab = ev.data.definition.getContents('target');
-                if (targetTab) targetTab.get('linkTargetType')['default'] = '_blank';
-            }
-        });
-        CKEDITOR.replace('content', {
-            language: 'es',
-            height: 450,
-            allowedContent: true,
-            versionCheck: false,
-            filebrowserImageUploadUrl: '/admin/editor/image-upload?_token={{ csrf_token() }}'
-        });
-    </script>
+    @include('admin.partials.tinymce', ['selector' => '#content', 'height' => 500])
 </x-admin-layout>
 
