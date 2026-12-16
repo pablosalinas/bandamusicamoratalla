@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\NewsActivity;
 use App\Models\Event;
+use App\Services\MoratallaSyncService;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Schema;
@@ -78,6 +79,15 @@ class NewsController extends Controller
             $msg = 'Noticia y Evento "' . $createdEvent->name . '" creados exitosamente en el calendario.';
         }
 
+        if ($request->boolean('share_with_moratalla')) {
+            $syncRes = MoratallaSyncService::syncNews($news);
+            if (!empty($syncRes['success'])) {
+                $msg .= ' Sincronizada con moratalla-murcia.com.';
+            } else {
+                $msg .= ' (Aviso: no se pudo sincronizar con moratalla-murcia.com: ' . ($syncRes['error'] ?? 'Error') . ')';
+            }
+        }
+
         return redirect()->route('admin.news.edit', $news)->with('success', $msg);
     }
 
@@ -131,6 +141,15 @@ class NewsController extends Controller
         $msg = 'Noticia actualizada exitosamente.';
         if ($syncedEvent) {
             $msg .= ' Se ha actualizado también la información del Evento vinculado.';
+        }
+
+        if ($news->isLinkedToMoratalla() || $request->boolean('share_with_moratalla')) {
+            $syncRes = MoratallaSyncService::syncNews($news);
+            if (!empty($syncRes['success'])) {
+                $msg .= ' Sincronizada con moratalla-murcia.com.';
+            } else {
+                $msg .= ' (Aviso sincronización moratalla-murcia.com: ' . ($syncRes['error'] ?? 'Error') . ')';
+            }
         }
 
         return redirect()->route('admin.news.edit', $news)->with('success', $msg);
@@ -197,6 +216,15 @@ class NewsController extends Controller
 
     public function destroy(NewsActivity $news)
     {
+        if ($news->isLinkedToMoratalla()) {
+            MoratallaSyncService::deleteNews($news);
+        }
+        foreach ($news->newsImages as $img) {
+            $filePath = public_path('uploads/news/' . basename($img->file_path));
+            if (is_file($filePath)) {
+                @unlink($filePath);
+            }
+        }
         $news->delete();
         return redirect()->route('admin.news.index')->with('success', 'Noticia eliminada.');
     }

@@ -9,7 +9,12 @@ class NewsActivity extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'slug', 'content', 'event_date', 'is_published', 'show_in_hemeroteca', 'active_from', 'active_to', 'event_id'];
+    protected $fillable = ['title', 'slug', 'content', 'event_date', 'is_published', 'show_in_hemeroteca', 'active_from', 'active_to', 'event_id', 'sync_uuid', 'linked_site', 'linked_news_id'];
+
+    public function isLinkedToMoratalla(): bool
+    {
+        return !empty($this->sync_uuid) && !empty($this->linked_site);
+    }
 
     protected $casts = [
         'event_date' => 'datetime',

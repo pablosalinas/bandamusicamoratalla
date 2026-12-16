@@ -147,6 +147,35 @@
                         </div>
                     @endif
 
+                    <!-- Vinculación con moratalla-murcia.com -->
+                    @if($news->isLinkedToMoratalla())
+                        <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/40">
+                            <div class="flex items-start gap-3">
+                                <span class="p-2 rounded-lg bg-sky-500/20 text-sky-400 shrink-0">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                                </span>
+                                <div>
+                                    <h4 class="text-sm font-bold text-sky-400">Noticia VINCULADA con moratalla-murcia.com</h4>
+                                    <p class="text-xs text-gray-300 mt-1">
+                                        Enlazada bidireccionalmente (ID en Moratalla-Murcia: #{{ $news->linked_news_id ?? 'N/D' }}). Cualquier modificación o eliminación de esta noticia o de sus archivos compartidos se propagará automáticamente a <strong>moratalla-murcia.com</strong>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30">
+                            <div class="flex items-start">
+                                <div class="flex h-6 items-center">
+                                    <input id="share_with_moratalla" name="share_with_moratalla" type="checkbox" value="1" class="h-4 w-4 rounded border-sky-500/40 bg-gray-800 text-sky-500 focus:ring-sky-500 focus:ring-offset-gray-900">
+                                </div>
+                                <div class="ml-3 text-sm leading-6">
+                                    <label for="share_with_moratalla" class="font-bold text-sky-400 cursor-pointer">Compartir también en moratalla-murcia.com</label>
+                                    <p class="text-gray-300 text-xs mt-1">Al guardar cambios, se publicará también en <strong>moratalla-murcia.com</strong> (categoría: <em>Asociación Banda de Música Moratalla</em>) y quedarán vinculadas.</p>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                 </div>
             </div>
             
@@ -169,11 +198,19 @@
                 <form action="{{ route('admin.news.images.store', $news) }}" method="POST" enctype="multipart/form-data" class="mb-8">
                     @csrf
                     <div class="sm:col-span-6 space-y-3">
-                        <label for="news_image" class="block text-sm font-medium leading-6 text-white">Subir nueva imagen</label>
+                        <label for="news_image" class="block text-sm font-medium leading-6 text-white">Subir nueva imagen, PDF o vídeo</label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <input type="file" name="image" id="news_image" accept="image/*,video/*" required class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-800 file:text-amber-500 hover:file:bg-gray-700">
+                            <input type="file" name="image" id="news_image" accept="image/*,application/pdf,video/*" required class="block w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-800 file:text-amber-500 hover:file:bg-gray-700">
                             <input type="text" name="author" placeholder="Autor de la foto (opcional)" class="block w-full rounded-md border-0 bg-gray-800 py-1.5 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-xs">
                         </div>
+                        @if($news->isLinkedToMoratalla())
+                            <div class="p-3 rounded-lg bg-sky-500/10 border border-sky-500/30 flex items-center gap-2.5">
+                                <input type="checkbox" id="share_media_with_moratalla" name="share_with_moratalla" value="1" checked class="h-4 w-4 rounded border-sky-500/40 bg-gray-800 text-sky-500 focus:ring-sky-500">
+                                <label for="share_media_with_moratalla" class="text-xs font-semibold text-sky-300 cursor-pointer">
+                                    Noticia vinculada: compartir también este archivo con moratalla-murcia.com
+                                </label>
+                            </div>
+                        @endif
                         <div class="flex justify-end">
                             <button type="submit" class="rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-500">
                                 Añadir Imagen

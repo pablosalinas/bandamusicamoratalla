@@ -39,6 +39,13 @@
                                         <a href="{{ route('admin.news.edit', $item) }}" class="hover:text-amber-400 transition-colors">
                                             {{ $item->title }}
                                         </a>
+                                        @if($item->isLinkedToMoratalla())
+                                            <div class="mt-1">
+                                                <span class="inline-flex items-center gap-1 rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-semibold text-sky-400 ring-1 ring-inset ring-sky-500/30">
+                                                    🔗 Vinculada con moratalla-murcia.com
+                                                </span>
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-400">
                                         {{ $item->event_date ? $item->event_date->format('d/m/Y') : '-' }}
@@ -70,7 +77,7 @@
                                     </td>
                                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                                         <a href="{{ route('admin.news.edit', $item) }}" class="text-amber-500 hover:text-amber-400 mr-4">Editar</a>
-                                        <form action="{{ route('admin.news.destroy', $item) }}" method="POST" class="inline-block" onsubmit="return confirm('⚠️ AVISO: Es preferible DESACTIVAR el registro (cambiar su estado a inactivo) en lugar de borrarlo para no perder el historial. ¿Estás completamente seguro de que deseas ELIMINARLO definitivamente?');">
+                                        <form action="{{ route('admin.news.destroy', $item) }}" method="POST" class="inline-block" onsubmit="return confirm('{{ $item->isLinkedToMoratalla() ? '⚠️ ATENCIÓN: Esta noticia está VINCULADA con moratalla-murcia.com y también se eliminará allí. ¿Estás seguro de que deseas ELIMINARLA definitivamente de ambas webs?' : '⚠️ AVISO: Es preferible DESACTIVAR el registro (cambiar su estado a inactivo) en lugar de borrarlo para no perder el historial. ¿Estás completamente seguro de que deseas ELIMINARLO definitivamente?' }}');">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-red-500 hover:text-red-400">Eliminar</button>

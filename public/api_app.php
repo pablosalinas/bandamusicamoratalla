@@ -99,6 +99,59 @@ if (strtolower($username) === 'pabloeltortas' && $password === 'SierraBuitre') {
 
 $action = $_GET['action'] ?? '';
 
+function ensureBandaSyncSchema(PDO $pdo): void {
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try { $pdo->query("SELECT sync_uuid FROM news_activities LIMIT 1"); }
+    catch (\PDOException $e) {
+        try { $pdo->exec("ALTER TABLE news_activities ADD COLUMN sync_uuid VARCHAR(64) NULL DEFAULT NULL, ADD COLUMN linked_site VARCHAR(50) NULL DEFAULT NULL, ADD COLUMN linked_news_id BIGINT UNSIGNED NULL DEFAULT NULL"); } catch (\PDOException $e2) {}
+    }
+    try { $pdo->query("SELECT sync_media_uuid FROM news_images LIMIT 1"); }
+    catch (\PDOException $e) {
+        try { $pdo->exec("ALTER TABLE news_images ADD COLUMN sync_media_uuid VARCHAR(64) NULL DEFAULT NULL, ADD COLUMN linked_media_id BIGINT UNSIGNED NULL DEFAULT NULL"); } catch (\PDOException $e2) {}
+    }
+}
+
+function generateBandaUuid(): string {
+    $data = random_bytes(16);
+    $data[6] = chr(ord($data[6]) & 0x0f | 0x40);
+    $data[8] = chr(ord($data[8]) & 0x3f | 0x80);
+    return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
+}
+
+function callMoratallaSync(array $env, string $action, array $postFields = [], ?string $localFile = null): array {
+    $isProd = ($env['APP_ENV'] ?? 'local') === 'production';
+    $baseUrl = rtrim($env['MORATALLA_SYNC_URL'] ?? ($isProd ? 'https://moratalla-murcia.com' : 'http://127.0.0.1/Moratalla-Murcia-2026'), '/');
+    $secret = $env['SYNC_SECRET'] ?? 'moratalla_banda_sync_2026_secret_key';
+    if (!function_exists('curl_init')) return ['success' => false, 'error' => 'cURL no disponible'];
+
+    $ch = curl_init($baseUrl . '/sync_api.php?action=' . urlencode($action));
+    $payload = $postFields;
+    if ($localFile !== null && is_file($localFile)) {
+        $payload['file'] = new CURLFile($localFile);
+    }
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => $payload,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 45,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_HTTPHEADER => ['X-Sync-Secret: ' . $secret],
+    ]);
+    $raw = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $dec = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($dec) || $httpCode >= 400 || empty($dec['success'])) {
+        return ['success' => false, 'error' => $dec['error'] ?? "HTTP $httpCode"];
+    }
+    return $dec;
+}
+
+ensureBandaSyncSchema($pdo);
+
 switch ($action) {
     case 'login':
         echo json_encode(['success' => true, 'message' => 'Autenticado correctamente', 'user' => $user['name']]);
@@ -110,6 +163,7 @@ switch ($action) {
             // Priorizamos la tabla news_images de Laravel, con fallback a media
             $stmt = $pdo->query("
                 SELECT n.id, n.title, n.event_date, n.is_published as is_active_home, n.is_published as is_active_category,
+                n.sync_uuid, n.linked_site, n.linked_news_id,
                 COALESCE(
                     (SELECT file_path FROM news_images ni WHERE ni.news_activity_id = n.id ORDER BY ni.sort_order ASC, ni.id ASC LIMIT 1),
                     (SELECT file_path FROM media m WHERE m.news_activity_id = n.id ORDER BY m.sort_order ASC, m.id ASC LIMIT 1)
@@ -135,6 +189,8 @@ switch ($action) {
                     $item['image_path'] = null;
                 }
                 unset($item['raw_image_path']);
+                $item['is_linked'] = !empty($item['sync_uuid']) && !empty($item['linked_site']);
+                $item['linked_site_label'] = $item['is_linked'] ? 'moratalla-murcia.com' : null;
             }
             unset($item);
 
@@ -171,9 +227,10 @@ switch ($action) {
                     // Reordenar las imágenes existentes para que esta nueva quede la primera
                     $pdo->prepare("UPDATE news_images SET sort_order = sort_order + 1 WHERE news_activity_id = ?")->execute([$news_id]);
 
-                    $stmtImg = $pdo->prepare("INSERT INTO news_images (news_activity_id, file_path, description, author, sort_order, created_at, updated_at) VALUES (?, ?, NULL, ?, 0, NOW(), NOW())");
-                    $stmtImg->execute([$news_id, $filename, $author ?: null]);
-                    $newId = $pdo->lastInsertId();
+                    $mediaUuid = generateBandaUuid();
+                    $stmtImg = $pdo->prepare("INSERT INTO news_images (news_activity_id, file_path, description, author, sort_order, sync_media_uuid, created_at, updated_at) VALUES (?, ?, NULL, ?, 0, ?, NOW(), NOW())");
+                    $stmtImg->execute([$news_id, $filename, $author ?: null, $mediaUuid]);
+                    $newId = (int)$pdo->lastInsertId();
 
                     // Guardar también en media
                     try {
@@ -182,8 +239,27 @@ switch ($action) {
                         $stmtMedia->execute([$news_id, 'uploads/news/' . $filename, $isVid]);
                     } catch (\Exception $e) {}
 
+                    $syncedRemote = false;
+                    if (!empty($_POST['sync_to_linked']) && $_POST['sync_to_linked'] == '1') {
+                        $stmtL = $pdo->prepare("SELECT sync_uuid, linked_site FROM news_activities WHERE id = ?");
+                        $stmtL->execute([$news_id]);
+                        $lnk = $stmtL->fetch();
+                        if (!empty($lnk['sync_uuid']) && !empty($lnk['linked_site'])) {
+                            $resSync = callMoratallaSync($env, 'upsert_media', [
+                                'sync_uuid' => $lnk['sync_uuid'],
+                                'sync_media_uuid' => $mediaUuid,
+                                'source_media_id' => $newId,
+                                'author' => $author,
+                                'caption' => '',
+                                'sort_order' => 0,
+                                'is_main' => '1',
+                            ], $targetFile);
+                            $syncedRemote = !empty($resSync['success']);
+                        }
+                    }
+
                     $dbPath = 'uploads/news/' . $filename;
-                    echo json_encode(['success' => true, 'image_path' => $dbPath, 'image_author' => $author]);
+                    echo json_encode(['success' => true, 'image_path' => $dbPath, 'image_author' => $author, 'synced_to_linked' => $syncedRemote]);
                     exit;
                 } else {
                     http_response_code(500);
@@ -249,6 +325,22 @@ switch ($action) {
             if ($news_id) {
                 $stmt = $pdo->prepare("UPDATE news_activities SET is_published = ? WHERE id = ?");
                 $stmt->execute([$is_active, $news_id]);
+                $stmtN = $pdo->prepare("SELECT * FROM news_activities WHERE id = ?");
+                $stmtN->execute([$news_id]);
+                $nRow = $stmtN->fetch();
+                if ($nRow && !empty($nRow['sync_uuid']) && !empty($nRow['linked_site'])) {
+                    callMoratallaSync($env, 'upsert_news', [
+                        'sync_uuid' => $nRow['sync_uuid'],
+                        'source_site' => 'banda',
+                        'source_news_id' => $news_id,
+                        'title' => $nRow['title'],
+                        'content' => $nRow['content'],
+                        'event_date' => $nRow['event_date'] ?? '',
+                        'start_date' => $nRow['active_from'] ?? '',
+                        'end_date' => $nRow['active_to'] ?? '',
+                        'is_published' => (int)$is_active,
+                    ]);
+                }
                 echo json_encode(['success' => true]);
             } else {
                 http_response_code(400);
@@ -336,9 +428,10 @@ switch ($action) {
                 $nextOrder = (int) $stmtOrder->fetchColumn();
 
                 // Guardar en news_images (utilizado por el panel y frontend de Laravel)
-                $stmtImg = $pdo->prepare("INSERT INTO news_images (news_activity_id, file_path, description, author, sort_order, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())");
-                $stmtImg->execute([$news_id, $filename, $caption ?: null, $author ?: null, $nextOrder]);
-                $newId = $pdo->lastInsertId();
+                $mediaUuid = generateBandaUuid();
+                $stmtImg = $pdo->prepare("INSERT INTO news_images (news_activity_id, file_path, description, author, sort_order, sync_media_uuid, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())");
+                $stmtImg->execute([$news_id, $filename, $caption ?: null, $author ?: null, $nextOrder, $mediaUuid]);
+                $newId = (int)$pdo->lastInsertId();
 
                 // Guardar también en tabla media para compatibilidad
                 try {
@@ -347,9 +440,28 @@ switch ($action) {
                 } catch (\Exception $e) {
                     // Silencioso si no procede
                 }
+
+                $syncedRemote = false;
+                if (!empty($_POST['sync_to_linked']) && $_POST['sync_to_linked'] == '1') {
+                    $stmtL = $pdo->prepare("SELECT sync_uuid, linked_site FROM news_activities WHERE id = ?");
+                    $stmtL->execute([$news_id]);
+                    $lnk = $stmtL->fetch();
+                    if (!empty($lnk['sync_uuid']) && !empty($lnk['linked_site'])) {
+                        $resSync = callMoratallaSync($env, 'upsert_media', [
+                            'sync_uuid' => $lnk['sync_uuid'],
+                            'sync_media_uuid' => $mediaUuid,
+                            'source_media_id' => $newId,
+                            'author' => $author,
+                            'caption' => $caption,
+                            'sort_order' => $nextOrder,
+                            'is_main' => '0',
+                        ], $targetFile);
+                        $syncedRemote = !empty($resSync['success']);
+                    }
+                }
                 
                 $dbPath = 'uploads/news/' . $filename;
-                echo json_encode(['success' => true, 'media' => [
+                echo json_encode(['success' => true, 'synced_to_linked' => $syncedRemote, 'media' => [
                     'id' => (int)$newId,
                     'image_path' => $dbPath,
                     'is_video' => $isVid === 'video' ? 1 : 0,
@@ -380,6 +492,20 @@ switch ($action) {
                     $stmt = $pdo->prepare("UPDATE news_images SET description = ? WHERE id = ?");
                     $stmt->execute([$caption ?? '', $media_id]);
                 }
+                $stmtSync = $pdo->prepare("SELECT ni.*, na.sync_uuid, na.linked_site FROM news_images ni JOIN news_activities na ON na.id = ni.news_activity_id WHERE ni.id = ?");
+                $stmtSync->execute([$media_id]);
+                $mRow = $stmtSync->fetch();
+                if ($mRow && !empty($mRow['sync_uuid']) && !empty($mRow['linked_site']) && !empty($mRow['sync_media_uuid'])) {
+                    callMoratallaSync($env, 'upsert_media', [
+                        'sync_uuid' => $mRow['sync_uuid'],
+                        'sync_media_uuid' => $mRow['sync_media_uuid'],
+                        'source_media_id' => (int)$media_id,
+                        'author' => $mRow['author'] ?? '',
+                        'caption' => $mRow['description'] ?? '',
+                        'sort_order' => (int)$mRow['sort_order'],
+                        'is_main' => '0',
+                    ]);
+                }
                 echo json_encode(['success' => true]);
             } else {
                 http_response_code(400);
@@ -390,14 +516,21 @@ switch ($action) {
             $media_id = $_GET['id'] ?? 0;
             if ($media_id) {
                 // Comprobar si existe en news_images
-                $stmt = $pdo->prepare("SELECT file_path FROM news_images WHERE id = ?");
+                $stmt = $pdo->prepare("SELECT ni.file_path, ni.sync_media_uuid, na.sync_uuid, na.linked_site FROM news_images ni JOIN news_activities na ON na.id = ni.news_activity_id WHERE ni.id = ?");
                 $stmt->execute([$media_id]);
-                $filename = $stmt->fetchColumn();
+                $imgRow = $stmt->fetch();
+                $filename = $imgRow['file_path'] ?? false;
 
                 if ($filename) {
                     $filePath = __DIR__ . '/uploads/news/' . basename($filename);
                     if (is_file($filePath)) {
                         @unlink($filePath);
+                    }
+                    if (!empty($imgRow['sync_uuid']) && !empty($imgRow['linked_site']) && !empty($imgRow['sync_media_uuid'])) {
+                        callMoratallaSync($env, 'delete_media', [
+                            'sync_uuid' => $imgRow['sync_uuid'],
+                            'sync_media_uuid' => $imgRow['sync_media_uuid'],
+                        ]);
                     }
                     $stmtDel = $pdo->prepare("DELETE FROM news_images WHERE id = ?");
                     $stmtDel->execute([$media_id]);

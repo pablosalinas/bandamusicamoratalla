@@ -15,6 +15,8 @@ class NewsImage extends Model
         'description',
         'author',
         'sort_order',
+        'sync_media_uuid',
+        'linked_media_id',
     ];
 
     public function newsActivity()
