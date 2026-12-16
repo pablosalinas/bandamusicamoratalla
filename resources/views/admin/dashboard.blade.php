@@ -204,6 +204,34 @@
         </a>
         @endif
 
+        <!-- Stats Card 7b: Acontecimientos -->
+        @if(\App\Models\SiteSetting::isDashboardCardEnabled('dashboard_card_celebrations'))
+        <a href="{{ route('admin.celebrations.index') }}" class="block overflow-hidden rounded-xl bg-gray-900 border border-gray-800 shadow-lg relative group hover:border-amber-500/50 transition-colors cursor-pointer">
+            <div class="absolute inset-0 bg-gradient-to-br from-amber-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div class="p-6">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 p-3 bg-amber-500/20 rounded-lg group-hover:scale-110 transition-transform">
+                        <svg class="h-6 w-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                        </svg>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="truncate text-sm font-medium text-gray-400">Acontecimientos</dt>
+                            <dd>
+                                <div class="text-3xl font-bold text-white">{{ $stats['celebrations'] ?? 0 }}</div>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-gray-800/50 px-6 py-3 border-t border-gray-800 flex justify-between items-center group-hover:bg-amber-500/10 transition-colors">
+                <span class="text-sm font-medium text-amber-500">Gestionar acontecimientos</span>
+                <svg class="h-4 w-4 text-amber-500 transform group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </div>
+        </a>
+        @endif
+
         <!-- Stats Card 8: Archivo Multimedia -->
         @if(\App\Models\SiteSetting::isDashboardCardEnabled('dashboard_card_media'))
         <a href="{{ route('admin.media-archive.index') }}" class="block overflow-hidden rounded-xl bg-gray-900 border border-gray-800 shadow-lg relative group hover:border-fuchsia-500/50 transition-colors cursor-pointer">

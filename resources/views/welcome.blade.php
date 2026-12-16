@@ -1222,5 +1222,6 @@
             </div>
         </div>
     </footer>
+    @include('partials.celebrations')
 </body>
 </html>

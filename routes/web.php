@@ -102,6 +102,17 @@ Route::get('/ejecutar-migraciones-secretas', function() {
             $output .= "<b>Aviso Migración Autor Fotos:</b> " . e($eAuth->getMessage()) . "<br>";
         }
 
+        // 6b. Migración Acontecimientos / Celebraciones
+        try {
+            \Illuminate\Support\Facades\Artisan::call('migrate', [
+                '--path' => 'database/migrations/2026_12_16_000001_create_celebrations_table.php',
+                '--force' => true
+            ]);
+            $output .= "<b>Migración Acontecimientos:</b> " . nl2br(e(\Illuminate\Support\Facades\Artisan::output())) . "<br>";
+        } catch (\Exception $eCel) {
+            $output .= "<b>Aviso Migración Acontecimientos:</b> " . e($eCel->getMessage()) . "<br>";
+        }
+
         // 7. Ejecutar enlace de storage si no existe
         $publicStorage = public_path('storage');
         if (file_exists($publicStorage) && !is_link($publicStorage)) {
@@ -174,7 +185,16 @@ Route::get('/', function () {
         ->sortDesc()
         ->values();
 
-    return view('welcome', compact('news', 'band_history', 'bandHistoryImages', 'visit_count', 'carouselMedia', 'carouselSpeed', 'newsSpeed', 'historySpeed', 'waitVideosFinish', 'mediaArchives', 'availableYears'));
+    $celebrationPayload = ['items' => [], 'cycleTimeMs' => 5000, 'cycleLimit' => 0, 'itemDurations' => [], 'itemEffectDurations' => [], 'hasCustomDisplayFirst' => false];
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('celebrations')) {
+            $celebrationPayload = \App\Models\Celebration::getActivePayload();
+        }
+    } catch (\Throwable $e) {
+        // Ignorar silenciosamente si aún no existe la tabla
+    }
+
+    return view('welcome', compact('news', 'band_history', 'bandHistoryImages', 'visit_count', 'carouselMedia', 'carouselSpeed', 'newsSpeed', 'historySpeed', 'waitVideosFinish', 'mediaArchives', 'availableYears', 'celebrationPayload'));
 });
 
 Route::get('/hemeroteca/buscar', [\App\Http\Controllers\SearchController::class, 'index'])->name('search.index');
@@ -312,6 +332,10 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
         // Analytics & Logs
         Route::get('analytics', [\App\Http\Controllers\Admin\AnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('logs', [\App\Http\Controllers\Admin\LogsController::class, 'index'])->name('logs.index');
+
+        // Acontecimientos y Celebraciones
+        Route::resource('celebrations', \App\Http\Controllers\Admin\CelebrationController::class)->except(['show', 'create']);
+        Route::post('celebrations/{celebration}/toggle', [\App\Http\Controllers\Admin\CelebrationController::class, 'toggle'])->name('celebrations.toggle');
     });
 
 });

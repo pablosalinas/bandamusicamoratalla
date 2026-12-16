@@ -443,6 +443,69 @@
                     </div>
                 </form>
 
+                <!-- Temporizadores de Acontecimientos y Celebraciones -->
+                <form id="acontecimientos-temporizadores" action="{{ route('admin.settings.update') }}" method="POST" class="bg-gray-900 shadow-sm ring-1 ring-gray-800 sm:rounded-xl mb-8">
+                    @csrf
+                    <input type="hidden" name="settings_section" value="acontecimientos">
+                    <input type="hidden" name="tab" value="apariencia">
+
+                    <div class="px-4 py-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-xl font-bold text-white mb-1">Temporizadores de Acontecimientos y Celebraciones</h4>
+                                <p class="text-sm text-gray-400">Ajusta los días de margen por defecto y los tiempos de rotación en portada para los acontecimientos.</p>
+                            </div>
+                            <a href="{{ route('admin.celebrations.index') }}" class="text-xs font-semibold text-amber-400 hover:text-amber-300 underline">
+                                Ir a Acontecimientos &rarr;
+                            </a>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                            <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700/60">
+                                <label for="celebration_days_before" class="block text-sm font-semibold text-white mb-1">Días antes para Acontecimientos Recurrentes</label>
+                                <p class="text-xs text-gray-400 mb-3">Antelación por defecto antes de la fecha del evento.</p>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" name="celebration_days_before" id="celebration_days_before" value="{{ old('celebration_days_before', $settings['celebration_days_before'] ?? 5) }}" required min="0" class="block w-full rounded-md border-0 bg-gray-900 py-1.5 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm text-center font-bold">
+                                    <span class="text-xs text-gray-400 font-medium">días</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700/60">
+                                <label for="celebration_days_after" class="block text-sm font-semibold text-white mb-1">Días después para Acontecimientos Recurrentes</label>
+                                <p class="text-xs text-gray-400 mb-3">Margen posterior por defecto tras la fecha del evento.</p>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" name="celebration_days_after" id="celebration_days_after" value="{{ old('celebration_days_after', $settings['celebration_days_after'] ?? 2) }}" required min="0" class="block w-full rounded-md border-0 bg-gray-900 py-1.5 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm text-center font-bold">
+                                    <span class="text-xs text-gray-400 font-medium">días</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700/60">
+                                <label for="celebration_cycle_time" class="block text-sm font-semibold text-white mb-1">Tiempo entre Acontecimientos (Segundos)</label>
+                                <p class="text-xs text-gray-400 mb-3">Duración estándar en pantalla si el evento no define un tiempo propio.</p>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" name="celebration_cycle_time" id="celebration_cycle_time" value="{{ old('celebration_cycle_time', $settings['celebration_cycle_time'] ?? 5) }}" required min="1" class="block w-full rounded-md border-0 bg-gray-900 py-1.5 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm text-center font-bold">
+                                    <span class="text-xs text-gray-400 font-medium">seg.</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-800/60 p-4 rounded-xl border border-gray-700/60">
+                                <label for="celebration_cycle_limit" class="block text-sm font-semibold text-white mb-1">Límite de repeticiones por visita</label>
+                                <p class="text-xs text-gray-400 mb-3">Número máximo de ciclos completos por sesión (0 = ilimitado).</p>
+                                <div class="flex items-center gap-2">
+                                    <input type="number" name="celebration_cycle_limit" id="celebration_cycle_limit" value="{{ old('celebration_cycle_limit', $settings['celebration_cycle_limit'] ?? 0) }}" required min="0" class="block w-full rounded-md border-0 bg-gray-900 py-1.5 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm text-center font-bold">
+                                    <span class="text-xs text-gray-400 font-medium">ciclos</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end px-4 py-4 sm:px-8 border-t border-gray-800">
+                        <button type="submit" class="rounded-md bg-amber-600 px-6 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-600">
+                            Guardar Temporizadores de Acontecimientos
+                        </button>
+                    </div>
+                </form>
+
                 <!-- Logos -->
                 <div class="bg-gray-900 shadow-sm ring-1 ring-gray-800 sm:rounded-xl mb-8">
                     <div class="px-4 py-6 sm:p-8">

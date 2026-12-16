@@ -28,7 +28,14 @@ class SettingsController extends Controller
                 } catch (\Illuminate\Contracts\Encryption\DecryptException $e) {
                     $backupPassword = '';
                 }
-            } else {
+            } elseif ($section === 'acontecimientos') {
+            $rules = [
+                'celebration_days_before' => 'required|integer|min:0',
+                'celebration_days_after' => 'required|integer|min:0',
+                'celebration_cycle_time' => 'required|integer|min:1',
+                'celebration_cycle_limit' => 'required|integer|min:0',
+            ];
+        } else {
                 $backupPassword = '@Acemila2026'; // Default request
             }
         }
@@ -57,6 +64,10 @@ class SettingsController extends Controller
             'news_speed' => \App\Models\SiteSetting::getSetting('news_speed', 4),
             'history_speed' => \App\Models\SiteSetting::getSetting('history_speed', 4),
             'wait_videos_finish' => \App\Models\SiteSetting::getSetting('wait_videos_finish', '1'),
+            'celebration_days_before' => \App\Models\SiteSetting::getSetting('celebration_days_before', 5),
+            'celebration_days_after' => \App\Models\SiteSetting::getSetting('celebration_days_after', 2),
+            'celebration_cycle_time' => \App\Models\SiteSetting::getSetting('celebration_cycle_time', 5),
+            'celebration_cycle_limit' => \App\Models\SiteSetting::getSetting('celebration_cycle_limit', 0),
             'band_iban' => $bandIban,
             'site_logos' => $logos,
             'parental_consent_template' => \App\Models\SiteSetting::getSetting('parental_consent_template', ''),
@@ -144,6 +155,13 @@ class SettingsController extends Controller
                 'news_speed' => 'nullable|integer|min:1',
                 'history_speed' => 'nullable|integer|min:1',
                 'wait_videos_finish' => 'nullable|in:0,1',
+            ];
+        } elseif ($section === 'acontecimientos') {
+            $rules = [
+                'celebration_days_before' => 'required|integer|min:0',
+                'celebration_days_after' => 'required|integer|min:0',
+                'celebration_cycle_time' => 'required|integer|min:1',
+                'celebration_cycle_limit' => 'required|integer|min:0',
             ];
         } else {
             // General o por defecto
@@ -237,7 +255,10 @@ class SettingsController extends Controller
             );
         }
 
-        $tab = $request->input('settings_section', $request->input('tab', 'general'));
+        $tab = $request->input('tab', $request->input('settings_section', 'general'));
+        if ($tab === 'acontecimientos') {
+            $tab = 'apariencia';
+        }
 
         $message = 'Configuración actualizada correctamente.';
         if ($section === 'textos') {
@@ -248,7 +269,14 @@ class SettingsController extends Controller
                 $message = 'Historia de la Banda guardada correctamente.';
             } elseif ($textType === 'parental_consent' || $request->has('parental_consent_template') || $request->hasFile('parental_consent_pdf') || $request->has('remove_parental_consent_pdf')) {
                 $message = 'Modelo de Justificante Parental guardado correctamente.';
-            } else {
+            } elseif ($section === 'acontecimientos') {
+            $rules = [
+                'celebration_days_before' => 'required|integer|min:0',
+                'celebration_days_after' => 'required|integer|min:0',
+                'celebration_cycle_time' => 'required|integer|min:1',
+                'celebration_cycle_limit' => 'required|integer|min:0',
+            ];
+        } else {
                 $message = 'Textos guardados correctamente.';
             }
         }
@@ -459,6 +487,13 @@ class SettingsController extends Controller
         if ($returnVar === 0 && file_exists($sqlFile)) {
             $zip->addFile($sqlFile, 'database_backup.sql');
             if ($backupPassword) $zip->setEncryptionName('database_backup.sql', \ZipArchive::EM_TRAD_PKWARE);
+        } elseif ($section === 'acontecimientos') {
+            $rules = [
+                'celebration_days_before' => 'required|integer|min:0',
+                'celebration_days_after' => 'required|integer|min:0',
+                'celebration_cycle_time' => 'required|integer|min:1',
+                'celebration_cycle_limit' => 'required|integer|min:0',
+            ];
         } else {
             $zip->addFromString('db_backup_error.txt', "No se pudo generar la copia de la base de datos. Asegǧrate de que mysqldump estǸ disponible.\nComando intentado: " . $command);
             if ($backupPassword) $zip->setEncryptionName('db_backup_error.txt', \ZipArchive::EM_TRAD_PKWARE);

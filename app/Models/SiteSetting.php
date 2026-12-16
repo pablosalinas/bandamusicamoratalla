@@ -78,6 +78,12 @@ class SiteSetting extends Model
                 'icon' => 'news',
                 'color' => 'purple',
             ],
+            'dashboard_card_celebrations' => [
+                'title' => 'Acontecimientos',
+                'description' => 'Muestra los acontecimientos y celebraciones con efectos en la portada.',
+                'icon' => 'celebrations',
+                'color' => 'amber',
+            ],
             'dashboard_card_media' => [
                 'title' => 'Archivos Multimedia / Sonoro',
                 'description' => 'Muestra los audios y vídeos del archivo sonoro.',

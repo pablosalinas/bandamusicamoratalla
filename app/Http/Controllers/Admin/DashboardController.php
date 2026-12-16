@@ -16,6 +16,7 @@ use App\Models\InstrumentBrand;
 use App\Models\FiscalYear;
 use App\Models\Visit;
 use App\Models\ActivityLog;
+use App\Models\Celebration;
 
 class DashboardController extends Controller
 {
@@ -34,6 +35,7 @@ class DashboardController extends Controller
             'fiscal_years' => FiscalYear::count(),
             'visits' => Visit::count(),
             'logs' => ActivityLog::count(),
+            'celebrations' => Celebration::count(),
         ];
 
         return view('admin.dashboard', compact('stats'));
