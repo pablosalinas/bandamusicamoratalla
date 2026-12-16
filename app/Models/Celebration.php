@@ -102,7 +102,20 @@ class Celebration extends Model
             $start = $this->start_date ? new DateTime($this->start_date->format('Y-m-d H:i:s')) : null;
             $end = $this->end_date ? new DateTime($this->end_date->format('Y-m-d H:i:s')) : null;
 
-            return (!$start || $start <= $now) && (!$end || $end >= $now);
+            $windowStart = $start;
+            $windowEnd = $end;
+
+            if ($start && $this->days_before !== null) {
+                $windowStart = (clone $start)->modify("-{$this->days_before} days");
+                $windowStart->setTime(0, 0, 0);
+            }
+
+            if ($start && $this->days_after !== null) {
+                $windowEnd = (clone $start)->modify("+{$this->days_after} days");
+                $windowEnd->setTime(23, 59, 59);
+            }
+
+            return (!$windowStart || $windowStart <= $now) && (!$windowEnd || $windowEnd >= $now);
         }
 
         $occurrences = [];

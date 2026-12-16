@@ -124,22 +124,22 @@
                 </div>
             </div>
 
-            <div class="visibility-range-container grid grid-cols-1 md:grid-cols-2 gap-4" style="{{ $formRecurrence !== 'none' ? '' : 'display: none;' }}">
+            <div class="visibility-range-container grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-300 mb-1">Días antes (Opcional)</label>
                     <input type="number" name="days_before" min="0"
                         value="{{ old('days_before', $isEdit && $editCelebration->days_before !== null ? $editCelebration->days_before : '') }}"
-                        placeholder="Por defecto: {{ $daysBefore }} días"
+                        placeholder="Por defecto: {{ $daysBefore }} días (en recurrentes)"
                         class="block w-full rounded-md border-0 bg-gray-800 py-2 px-3 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-amber-500 sm:text-sm">
-                    <p class="mt-1 text-xs text-gray-400">Vacío = usar configuración global ({{ $daysBefore }} días).</p>
+                    <p class="mt-1 text-xs text-gray-400">En fechas manuales toma la fecha de inicio como referencia. Vacío = global ({{ $daysBefore }}d) en recurrentes o fecha exacta en manuales.</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-300 mb-1">Días después (Opcional)</label>
                     <input type="number" name="days_after" min="0"
                         value="{{ old('days_after', $isEdit && $editCelebration->days_after !== null ? $editCelebration->days_after : '') }}"
-                        placeholder="Por defecto: {{ $daysAfter }} días"
+                        placeholder="Por defecto: {{ $daysAfter }} días (en recurrentes)"
                         class="block w-full rounded-md border-0 bg-gray-800 py-2 px-3 text-white shadow-sm ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-amber-500 sm:text-sm">
-                    <p class="mt-1 text-xs text-gray-400">Vacío = usar configuración global ({{ $daysAfter }} días).</p>
+                    <p class="mt-1 text-xs text-gray-400">En fechas manuales toma la fecha de inicio como referencia (independiente de la fecha de fin). Vacío = global ({{ $daysAfter }}d) en recurrentes.</p>
                 </div>
             </div>
 
@@ -293,6 +293,8 @@
                                 <div>Efectos: <strong class="text-gray-200">{{ $celeb->effect_duration ? $celeb->effect_duration . 's' : '5s (defecto)' }}</strong></div>
                                 @if($celeb->recurrence !== 'none')
                                     <div>Ventana: -{{ $celeb->days_before ?? $daysBefore }}d / +{{ $celeb->days_after ?? $daysAfter }}d</div>
+                                @elseif($celeb->days_before !== null || $celeb->days_after !== null)
+                                    <div>Ventana (inicio): -{{ $celeb->days_before ?? 0 }}d / +{{ $celeb->days_after ?? 0 }}d</div>
                                 @endif
                             </td>
                             <td class="px-3 py-4 text-sm">
@@ -569,23 +571,19 @@ document.addEventListener('celebrationEffectsEnd', stopCandle, { once: true });`
             select.addEventListener('change', function() {
                 const form = this.closest('form');
                 const manualDates = form.querySelector('.manual-dates-container');
-                const visibilityRange = form.querySelector('.visibility-range-container');
                 const eventDate = form.querySelector('.event-date-field');
                 const easterOffset = form.querySelector('.easter-offset-field');
 
                 if (this.value === 'none') {
                     if (manualDates) manualDates.style.display = 'grid';
-                    if (visibilityRange) visibilityRange.style.display = 'none';
                     if (eventDate) eventDate.style.display = 'none';
                     if (easterOffset) easterOffset.style.display = 'none';
                 } else if (this.value === 'easter') {
                     if (manualDates) manualDates.style.display = 'none';
-                    if (visibilityRange) visibilityRange.style.display = 'grid';
                     if (eventDate) eventDate.style.display = 'none';
                     if (easterOffset) easterOffset.style.display = 'block';
                 } else {
                     if (manualDates) manualDates.style.display = 'none';
-                    if (visibilityRange) visibilityRange.style.display = 'grid';
                     if (eventDate) eventDate.style.display = 'block';
                     if (easterOffset) easterOffset.style.display = 'none';
                 }
