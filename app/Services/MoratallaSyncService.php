@@ -53,6 +53,8 @@ class MoratallaSyncService
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT => 45,
             CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_POSTREDIR => CURL_REDIR_POST_ALL,
             CURLOPT_SSL_VERIFYPEER => false,
             CURLOPT_HTTPHEADER => [
                 'X-Sync-Secret: ' . $secret,

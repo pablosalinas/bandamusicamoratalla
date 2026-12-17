@@ -32,7 +32,7 @@ return [
     ],
 
     'moratalla_sync' => [
-        'url' => env('MORATALLA_SYNC_URL', env('APP_ENV', 'local') === 'production' ? 'https://moratalla-murcia.com' : 'http://127.0.0.1/Moratalla-Murcia-2026'),
+        'url' => env('MORATALLA_SYNC_URL', env('APP_ENV', 'local') === 'production' ? 'https://www.moratalla-murcia.com/moratalla' : 'http://127.0.0.1/Moratalla-Murcia-2026'),
         'secret' => env('SYNC_SECRET', 'moratalla_banda_sync_2026_secret_key'),
     ],
 
