@@ -122,7 +122,7 @@ function generateBandaUuid(): string {
 
 function callMoratallaSync(array $env, string $action, array $postFields = [], ?string $localFile = null): array {
     $isProd = ($env['APP_ENV'] ?? 'local') === 'production';
-    $baseUrl = rtrim($env['MORATALLA_SYNC_URL'] ?? ($isProd ? 'https://moratalla-murcia.com' : 'http://127.0.0.1/Moratalla-Murcia-2026'), '/');
+    $baseUrl = rtrim($env['MORATALLA_SYNC_URL'] ?? ($isProd ? 'https://www.moratalla-murcia.com/moratalla' : 'http://127.0.0.1/Moratalla-Murcia-2026'), '/');
     $secret = $env['SYNC_SECRET'] ?? 'moratalla_banda_sync_2026_secret_key';
     if (!function_exists('curl_init')) return ['success' => false, 'error' => 'cURL no disponible'];
 
@@ -137,6 +137,8 @@ function callMoratallaSync(array $env, string $action, array $postFields = [], ?
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 45,
         CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_POSTREDIR => CURL_REDIR_POST_ALL,
         CURLOPT_SSL_VERIFYPEER => false,
         CURLOPT_HTTPHEADER => ['X-Sync-Secret: ' . $secret],
     ]);
