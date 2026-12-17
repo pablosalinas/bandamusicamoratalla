@@ -772,7 +772,7 @@
                                                 </div>
                                             @endif
                                             
-                                            <div class="prose prose-invert prose-amber max-w-none">
+                                            <div>
                                                 <div class="flex items-center gap-4 text-sm text-gray-400 mb-6 border-b border-gray-800 pb-4">
                                                     @if(!$item->event_date)
                                                         <span>📅 Publicado: {{ $item->created_at->format('d/m/Y') }}</span>
@@ -781,7 +781,7 @@
                                                         <span class="text-amber-500 font-medium">🎫 Evento: {{ $item->event_date->format('d/m/Y') }}</span>
                                                     @endif
                                                 </div>
-                                                {!! $item->content !!}
+                                                @include('partials.rich_content', ['html' => $item->content])
                                             </div>
                                         </div>
                                     </div>
@@ -1010,13 +1010,15 @@
                     </div>
                 @endif
 
-                <div class="prose prose-invert prose-amber flex-1 max-w-none text-gray-300 leading-relaxed">
-                    @if(empty($band_history))
+                @if(empty($band_history))
+                    <div class="prose prose-invert prose-amber flex-1 max-w-none text-gray-300 leading-relaxed">
                         <p class="text-gray-400 italic text-center">La historia de la banda aún no ha sido publicada.</p>
-                    @else
-                        {!! $band_history !!}
-                    @endif
-                </div>
+                    </div>
+                @else
+                    <div class="flex-1 min-w-0">
+                        @include('partials.rich_content', ['html' => $band_history])
+                    </div>
+                @endif
             </div>
         </div>
     </section>

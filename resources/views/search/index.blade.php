@@ -597,9 +597,7 @@
                                                         <span class="text-amber-400 font-semibold">🎫 Fecha Evento: {{ $item->event_date->format('d/m/Y') }}</span>
                                                     @endif
                                                 </div>
-                                                <div class="prose prose-invert prose-amber max-w-none">
-                                                    {!! $item->content !!}
-                                                </div>
+                                                @include('partials.rich_content', ['html' => $item->content])
                                             </div>
                                         </div>
                                     </div>
@@ -856,8 +854,8 @@
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                         </button>
                                     </div>
-                                    <div class="p-6 overflow-y-auto prose prose-invert prose-amber max-w-none">
-                                        {!! $historyResults['full_html'] !!}
+                                    <div class="p-6 overflow-y-auto">
+                                        @include('partials.rich_content', ['html' => $historyResults['full_html']])
                                     </div>
                                 </div>
                             </div>

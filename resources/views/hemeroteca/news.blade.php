@@ -451,14 +451,14 @@
                                         @endif
                                         
                                         <!-- Texto Noticia -->
-                                        <div class="prose prose-invert prose-amber max-w-none">
+                                        <div>
                                             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-400 mb-6 border-b border-gray-800 pb-4">
                                                 <span>📅 Publicado: {{ $item->created_at->format('d/m/Y') }} <span class="text-xs text-gray-500 lowercase">({{ $item->created_at->locale('es')->diffForHumans() }})</span></span>
                                                 @if($referenceDate)
                                                     <span class="text-amber-500 font-medium">🎫 {{ $referenceLabel }}: {{ $referenceDate->format('d/m/Y') }} <span class="text-xs text-amber-400/80 lowercase">({{ $referenceDate->locale('es')->diffForHumans() }})</span></span>
                                                 @endif
                                             </div>
-                                            {!! $item->content !!}
+                                            @include('partials.rich_content', ['html' => $item->content])
                                         </div>
                                     </div>
                                 </div>

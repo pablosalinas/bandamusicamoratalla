@@ -39,26 +39,12 @@
                 </a>
             </div>
             
-            @php
-                $isCustomStyledStatutes = !empty($globalStatutes) && (
-                    str_contains($globalStatutes, '<style') ||
-                    str_contains($globalStatutes, '--surface') ||
-                    str_contains($globalStatutes, 'background-color')
-                );
-            @endphp
-
             @if(empty($globalStatutes))
                 <div class="prose prose-invert prose-amber max-w-none text-gray-300 leading-relaxed">
                     <p class="text-gray-400 italic">Los estatutos aún no han sido publicados.</p>
                 </div>
-            @elseif($isCustomStyledStatutes)
-                <div class="max-w-none leading-relaxed text-slate-800 rounded-xl overflow-hidden bg-[#f8fafc]">
-                    {!! $globalStatutes !!}
-                </div>
             @else
-                <div class="prose prose-invert prose-amber max-w-none text-gray-300 leading-relaxed">
-                    {!! $globalStatutes !!}
-                </div>
+                @include('partials.rich_content', ['html' => $globalStatutes])
             @endif
         </div>
     </div>
