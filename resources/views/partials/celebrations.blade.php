@@ -1,4 +1,25 @@
 @if(!empty($celebrationPayload['items']))
+    <style>
+        #celebrations-container {
+            position: relative;
+            z-index: 40;
+            padding-top: 5.5rem;
+        }
+        #celebrations-container #general-banner-container,
+        #celebrations-container [id$="-banner-container"] {
+            top: 5.5rem !important;
+            z-index: 40 !important;
+        }
+        @media (min-width: 640px) {
+            #celebrations-container {
+                padding-top: 6.5rem;
+            }
+            #celebrations-container #general-banner-container,
+            #celebrations-container [id$="-banner-container"] {
+                top: 6.5rem !important;
+            }
+        }
+    </style>
     <div id="celebrations-container">
         @foreach($celebrationPayload['items'] as $index => $celeb)
             <div class="celebration-item" id="celebration-item-{{ $index }}" style="display: {{ $index === 0 ? 'block' : 'none' }};">

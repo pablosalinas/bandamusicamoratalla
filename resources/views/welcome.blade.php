@@ -228,6 +228,8 @@
         </div>
     </nav>
 
+    @include('partials.celebrations')
+
     <!-- Carrusel Section -->
     @if(isset($carouselMedia) && $carouselMedia->count() > 0)
     <section id="carrusel" class="w-full bg-gray-950 border-b border-gray-900 relative pt-28 sm:pt-32 lg:pt-36 pb-8"
@@ -1224,6 +1226,5 @@
             </div>
         </div>
     </footer>
-    @include('partials.celebrations')
 </body>
 </html>
