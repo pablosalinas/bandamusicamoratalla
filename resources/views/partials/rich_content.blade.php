@@ -9,7 +9,7 @@
 @endphp
 
 @if($hasCustomSurface)
-    <div class="max-w-none leading-relaxed text-slate-800 rounded-xl overflow-hidden bg-[#f8fafc] {{ $lightClass ?? '' }}">
+    <div class="max-w-none leading-relaxed text-slate-800 rounded-xl overflow-hidden bg-[#f8fafc] p-5 sm:p-8 {{ $lightClass ?? '' }}">
         {!! $rawHtml !!}
     </div>
 @else
