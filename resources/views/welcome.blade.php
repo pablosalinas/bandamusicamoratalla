@@ -15,6 +15,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=outfit:300,400,600,800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     
@@ -462,6 +463,8 @@
         </div>
     </section>
     @endif
+
+    @include('partials.weather_widget')
 
     <!-- Hero Section (Franja estrecha) -->
     <section id="inicio" class="relative flex items-center justify-center overflow-hidden py-4 border-b border-gray-900/60">

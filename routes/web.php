@@ -536,3 +536,61 @@ Route::get('/debug-validations', function() {
     ]);
 });
 
+Route::get('/api/weather-moratalla', function (\Illuminate\Http\Request $request) {
+    $cacheKey = 'moratalla_meteo_v1';
+    if ($request->boolean('refresh')) {
+        \Illuminate\Support\Facades\Cache::forget($cacheKey);
+    }
+
+    $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+    if (is_array($cached) && !empty($cached['ok'])) {
+        $cached['cached'] = true;
+        return response()->json($cached);
+    }
+
+    $lat = 38.1872;
+    $lon = -1.8906;
+    $weatherUrl = "https://api.open-meteo.com/v1/forecast?latitude={$lat}&longitude={$lon}"
+        . "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,rain,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m"
+        . "&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day"
+        . "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max"
+        . "&timezone=Europe%2FMadrid&forecast_days=7";
+
+    $airUrl = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude={$lat}&longitude={$lon}"
+        . "&current=european_aqi,pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone,dust,alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen"
+        . "&timezone=Europe%2FMadrid";
+
+    try {
+        $wRes = \Illuminate\Support\Facades\Http::timeout(6)->get($weatherUrl);
+        $weatherData = $wRes->successful() ? $wRes->json() : null;
+    } catch (\Throwable $e) {
+        $weatherData = null;
+    }
+
+    try {
+        $aRes = \Illuminate\Support\Facades\Http::timeout(5)->get($airUrl);
+        $airData = $aRes->successful() ? $aRes->json() : null;
+    } catch (\Throwable $e) {
+        $airData = null;
+    }
+
+    if (!$weatherData || !isset($weatherData['current'])) {
+        return response()->json([
+            'ok' => false,
+            'error' => 'No se pudo obtener la información meteorológica desde el servidor.'
+        ]);
+    }
+
+    $payload = [
+        'ok' => true,
+        'cached' => false,
+        'updated_at' => now()->toIso8601String(),
+        'location' => ['name' => 'Moratalla, Murcia', 'lat' => $lat, 'lon' => $lon],
+        'weather' => $weatherData,
+        'air_quality' => $airData,
+    ];
+
+    \Illuminate\Support\Facades\Cache::put($cacheKey, $payload, now()->addMinutes(15));
+    return response()->json($payload);
+})->name('api.weather.moratalla');
+
