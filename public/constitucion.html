@@ -44,19 +44,23 @@
  .toolbar-home {
  display: inline-flex;
  align-items: center;
- gap: 0.35rem;
- padding: 0.5rem 0.85rem;
- border-radius: 6px;
- background: #f3f4f6;
- color: #1f2937;
+ gap: 0.4rem;
+ padding: 0.55rem 1.05rem;
+ border-radius: 999px;
+ background: var(--rojo);
+ color: #ffffff;
  text-decoration: none;
- font-size: 0.88rem;
- font-weight: 600;
- border: 1px solid #d1d5db;
+ font-size: 0.92rem;
+ font-weight: 700;
+ border: 2px solid var(--rojo-oscuro);
+ box-shadow: 0 2px 8px rgba(139, 30, 36, 0.28);
  white-space: nowrap;
+ transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
  }
  .toolbar-home:hover {
- background: #e5e7eb;
+ background: var(--rojo-oscuro);
+ transform: translateY(-1px);
+ box-shadow: 0 4px 12px rgba(139, 30, 36, 0.38);
  }
  .toolbar input[type="search"],
  .toolbar select {
