@@ -1,30 +1,44 @@
-{{-- Botón discreto de Meteorología, Aire, Polen y Luna en página principal --}}
+{{-- Botón discreto de Meteorología, Aire, Polen, Luna y Constitución en página principal --}}
 <div class="mw-bar-wrap max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 {{ (isset($carouselMedia) && $carouselMedia->count() > 0) ? 'pt-4 pb-1' : 'pt-28 sm:pt-32 pb-2' }}">
-    <button type="button" id="mwOpenTrigger" class="mw-trigger-pill" onclick="openMoratallaWeatherModal()" aria-label="Consultar meteorología, lluvia, polen, contaminación y fase lunar en Moratalla">
-        <span class="mw-trigger-left">
-            <span class="mw-trigger-icon" id="mwTriggerIcon"><i class="fas fa-cloud-sun"></i></span>
-            <span class="mw-trigger-kicker">Meteorología</span>
-            <span class="mw-trigger-loc">Moratalla</span>
-            <span class="mw-trigger-sep">·</span>
-            <span class="mw-trigger-temp" id="mwTriggerTemp">--°C</span>
-            <span class="mw-trigger-desc hide-mobile-xs" id="mwTriggerDesc">Cargando previsión...</span>
-        </span>
-        <span class="mw-trigger-right">
-            <span class="mw-mini-chip" id="mwTriggerRain" title="Probabilidad de lluvia hoy" style="display:none;">
-                <i class="fas fa-droplet"></i> <span></span>
+    <div class="mw-actions-row">
+        <button type="button" id="mwOpenTrigger" class="mw-trigger-pill" onclick="openMoratallaWeatherModal()" aria-label="Consultar meteorología, lluvia, polen, contaminación y fase lunar en Moratalla">
+            <span class="mw-trigger-left">
+                <span class="mw-trigger-icon" id="mwTriggerIcon"><i class="fas fa-cloud-sun"></i></span>
+                <span class="mw-trigger-kicker">Meteorología</span>
+                <span class="mw-trigger-loc">Moratalla</span>
+                <span class="mw-trigger-sep">·</span>
+                <span class="mw-trigger-temp" id="mwTriggerTemp">--°C</span>
+                <span class="mw-trigger-desc hide-mobile-xs" id="mwTriggerDesc">Cargando previsión...</span>
             </span>
-            <span class="mw-mini-chip mw-mini-aqi" id="mwTriggerAqi" title="Calidad del aire" style="display:none;">
-                <i class="fas fa-wind"></i> <span></span>
+            <span class="mw-trigger-right">
+                <span class="mw-mini-chip" id="mwTriggerRain" title="Probabilidad de lluvia hoy" style="display:none;">
+                    <i class="fas fa-droplet"></i> <span></span>
+                </span>
+                <span class="mw-mini-chip mw-mini-aqi" id="mwTriggerAqi" title="Calidad del aire" style="display:none;">
+                    <i class="fas fa-wind"></i> <span></span>
+                </span>
+                <span class="mw-mini-moon" id="mwTriggerMoon" title="Fase lunar actual">
+                    <canvas id="mwMiniMoonCanvas" width="20" height="20"></canvas>
+                </span>
+                <span class="mw-trigger-cta">
+                    <span>Tiempo, Polen y Luna</span>
+                    <i class="fas fa-chevron-right"></i>
+                </span>
             </span>
-            <span class="mw-mini-moon" id="mwTriggerMoon" title="Fase lunar actual">
-                <canvas id="mwMiniMoonCanvas" width="20" height="20"></canvas>
+        </button>
+
+        <a href="{{ asset('constitucion.html') }}" class="mw-ce-pill" aria-label="Consultar y buscar en la Constitución Española de 1978">
+            <span class="mw-ce-left">
+                <span class="mw-ce-icon"><i class="fas fa-scale-balanced"></i></span>
+                <span class="mw-ce-kicker">CE 1978</span>
+                <span class="mw-ce-title">Constitución Española</span>
             </span>
-            <span class="mw-trigger-cta">
-                <span>Tiempo, Polen y Luna</span>
+            <span class="mw-ce-cta">
+                <span>Buscar</span>
                 <i class="fas fa-chevron-right"></i>
             </span>
-        </span>
-    </button>
+        </a>
+    </div>
 </div>
 
 {{-- Modal Centro Meteorológico y Lunar de Moratalla --}}
@@ -201,7 +215,14 @@
 </div>
 
 <style>
+.mw-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+}
 .mw-trigger-pill {
+    flex: 1 1 520px;
     width: 100%;
     display: flex;
     align-items: center;
@@ -303,6 +324,71 @@
     padding: 5px 12px;
     border-radius: 999px;
     white-space: nowrap;
+}
+.mw-ce-pill {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(17, 24, 39, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    color: #e5e7eb;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    white-space: nowrap;
+}
+.mw-ce-pill:hover {
+    transform: translateY(-1px);
+    border-color: rgba(239, 68, 68, 0.75);
+    box-shadow: 0 6px 20px rgba(220, 38, 38, 0.2);
+}
+.mw-ce-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.mw-ce-icon {
+    color: #fca5a5;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+}
+.mw-ce-kicker {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+.mw-ce-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: #f9fafb;
+}
+.mw-ce-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(to right, #991b1b, #b91c1c);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+}
+@media (max-width: 768px) {
+    .mw-ce-pill {
+        flex: 1 1 100%;
+    }
 }
 
 /* Modal */
